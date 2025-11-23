@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로또 사이트</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .draw-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .draw-info h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .winning-numbers {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .number {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .bonus-number {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+        .tickets {
+            margin-top: 30px;
+        }
+        .tickets h3 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .ticket {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ticket-numbers {
+            display: flex;
+            gap: 8px;
+        }
+        .ticket-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .ticket-info {
+            color: #666;
+            font-size: 14px;
+        }
+        .prize {
+            font-weight: bold;
+            color: #f5576c;
+            font-size: 18px;
+        }
+        .messages {
+            margin-bottom: 20px;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎰 로또 사이트</h1>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if latest_draw %}
+        <div class="draw-info">
+            <h2>{{ latest_draw.round_number }}회차</h2>
+            {% if latest_draw.is_drawn %}
+                <p><strong>당첨 번호</strong></p>
+                <div class="winning-numbers">
+                    {% for num in latest_draw.get_winning_numbers_list %}
+                    <div class="number">{{ num }}</div>
+                    {% endfor %}
+                    <div class="number bonus-number">+{{ latest_draw.bonus_number }}</div>
+                </div>
+            {% else %}
+                <p>아직 추첨되지 않았습니다</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="buttons">
+            <form method="post" action="{% url 'buy_auto_lotto' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">🎲 자동 로또 구매</button>
+            </form>
+            
+            <form method="post" action="{% url 'draw_lotto' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">🎯 로또 추첨 (관리자)</button>
+            </form>
+
+            <a href="{% url 'admin:index' %}" class="btn btn-warning">⚙️ 관리자 페이지</a>
+        </div>
+
+        {% if my_tickets %}
+        <div class="tickets">
+            <h3>내 로또 티켓</h3>
+            {% for ticket in my_tickets %}
+            <div class="ticket">
+                <div>
+                    <div class="ticket-numbers">
+                        {% for num in ticket.get_numbers_list %}
+                        <div class="ticket-number">{{ num }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="ticket-info">
+                        구매일: {{ ticket.purchase_date|date:"Y-m-d H:i" }} | 
+                        {% if ticket.is_auto %}자동{% else %}수동{% endif %}
+                    </div>
+                </div>
+                <div>
+                    {% if ticket.prize_rank %}
+                        <span class="prize">🎉 {{ ticket.prize_rank }}등 당첨!</span>
+                    {% elif latest_draw.is_drawn %}
+                        <span class="ticket-info">미당첨</span>
+                    {% else %}
+                        <span class="ticket-info">추첨 대기</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
